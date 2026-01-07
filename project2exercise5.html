@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Caesar's Guest List Manager</title>
+  <style>
+    body{font-family:Segoe UI,Arial,sans-serif;background:#fff8f0;color:#222;padding:20px}
+    .wrap{max-width:900px;margin:0 auto}
+    h1{color:#6b3f1a}
+    .card{background:#fff;padding:16px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.06);margin:12px 0}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    input,select,button{padding:8px;border-radius:6px;border:1px solid #ccc}
+    button{background:#d4a017;border:none;color:#111;cursor:pointer}
+    ul{list-style:none;padding-left:0}
+    .guest{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-bottom:1px solid #f0e6d8}
+    .muted{color:#666;font-size:0.95rem}
+    .invites{background:#f3fff1;border:1px solid #d6f2d8;padding:8px;border-radius:6px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Caesar's Guest List Manager</h1>
+    <p class="muted">Manage Caesar's guest list using array methods: add, remove, sort, reverse, and prepare special invitations.</p>
+
+    <div class="card">
+      <h3>Guest Controls</h3>
+      <div class="controls">
+        <input id="newName" placeholder="Add guest name (e.g., BRUTUS)" />
+        <button id="addBtn">Add Guest</button>
+        <input id="removeName" placeholder="Remove by name" />
+        <button id="removeBtn">Remove Guest</button>
+        <button id="sortBtn">Sort A→Z</button>
+        <button id="reverseBtn">Reverse</button>
+        <button id="clearBtn">Clear List</button>
+      </div>
+      <p class="muted" style="margin-top:8px">Tip: names are stored in uppercase for consistency.</p>
+    </div>
+
+    <div class="card">
+      <h3>Guest List</h3>
+      <div id="count" class="muted">Total guests: 0</div>
+      <ul id="guestList"></ul>
+    </div>
+
+    <div class="card">
+      <h3>VIP Invitations</h3>
+      <p class="muted">Enter a VIP rule or choose one. The demo shows examples.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="vipRule">
+          <option value="containsBRUTUS">Contains 'BRUTUS'</option>
+          <option value="startsWithB">Starts with 'B'</option>
+          <option value="longNames">Name length ≥ 6</option>
+          <option value="all">All guests</option>
+        </select>
+        <button id="inviteBtn">Prepare VIP Invitations</button>
+      </div>
+
+      <div style="margin-top:12px" id="invites" class="invites"></div>
+    </div>
+
+    <div class="card">
+
+
+  <script>
+    // Initial guest list
+    let guests = ['BRUTUS','CASSIUS','ANTONY','CLEOPATRA','PORTIA'];
+
+    // Helpers
+    const render = () => {
+      const ul = document.getElementById('guestList');
+      ul.innerHTML = '';
+      guests.forEach((g, i) => {
+        const li = document.createElement('li');
+        li.className = 'guest';
+        li.innerHTML = `<span>${i+1}. ${g}</span><span><button data-name="${g}" class="removeSmall">Remove</button></span>`;
+        ul.appendChild(li);
+      });
+      document.getElementById('count').textContent = `Total guests: ${guests.length}`;
+      attachSmallRemovers();
+    };
+
+    function attachSmallRemovers() {
+      document.querySelectorAll('.removeSmall').forEach(btn => {
+        btn.onclick = () => {
+          const name = btn.getAttribute('data-name');
+          removeGuestByName(name);
+        };
+      });
+    }
+
+    // Add guest (push)
+    function addGuest(name) {
+      if (!name) return;
+      const up = name.toUpperCase().trim();
+      if (up === '') return;
+      guests.push(up);
+      render();
+    }
+
+    // Remove guest by name (filter)
+    function removeGuestByName(name) {
+      const up = name.toUpperCase().trim();
+      guests = guests.filter(g => g !== up);
+      render();
+    }
+
+    // Sort guests (alphabetical)
+    function sortGuests() {
+      guests.sort();
+      render();
+    }
+
+    // Reverse list
+    function reverseGuests() {
+      guests.reverse();
+      render();
+    }
+
+    // Clear
+    function clearGuests() {
+      if (!confirm('Clear the entire guest list?')) return;
+      guests = [];
+      render();
+      document.getElementById('invites').innerHTML = '';
+    }
+
+    // Prepare VIP invitations using rule
+    function prepareInvitations(rule) {
+      let selected = [];
+      switch(rule) {
+        case 'containsBRUTUS':
+          selected = guests.filter(g => g.includes('BRUTUS'));
+          break;
+        case 'startsWithB':
+          selected = guests.filter(g => g.startsWith('B'));
+          break;
+        case 'longNames':
+          selected = guests.filter(g => g.length >= 6);
+          break;
+        case 'all':
+          selected = guests.slice();
+          break;
+        default:
+          selected = [];
+      }
+
+      // Map to invitation messages
+      const invites = selected.map((g, i) => `To ${g}: You are cordially invited to Caesar's secret feast — bring discretion. (Invite #${i+1})`);
+      const container = document.getElementById('invites');
+      container.innerHTML = invites.length ? invites.map(s=>`<div>${s}</div>`).join('') : '<em>No VIPs matched the rule.</em>';
+    }
+
+    // DOM hookups
+    document.getElementById('addBtn').addEventListener('click', ()=>{
+      const name = document.getElementById('newName').value;
+      addGuest(name);
+      document.getElementById('newName').value = '';
+    });
+
+    document.getElementById('removeBtn').addEventListener('click', ()=>{
+      const name = document.getElementById('removeName').value;
+      removeGuestByName(name);
+      document.getElementById('removeName').value = '';
+    });
+
+    document.getElementById('sortBtn').addEventListener('click', sortGuests);
+    document.getElementById('reverseBtn').addEventListener('click', reverseGuests);
+    document.getElementById('clearBtn').addEventListener('click', clearGuests);
+
+    document.getElementById('inviteBtn').addEventListener('click', ()=>{
+      const rule = document.getElementById('vipRule').value;
+      prepareInvitations(rule);
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
